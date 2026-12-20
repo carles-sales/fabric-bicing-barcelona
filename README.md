@@ -11,6 +11,8 @@ Anàlisi de l’estat de 545 estacions cada cinc minuts durant l’abril del 202
 ![Azure Maps](https://img.shields.io/badge/Azure%20Maps-0078D4?style=for-the-badge)
 ![Open Data BCN](https://img.shields.io/badge/Open%20Data%20BCN-c8451f?style=for-the-badge)
 
+![Pàgina Resum de l’informe](docs/01_resum.jpg)
+
 ## Xifres clau · abril 2026
 
 | Indicador | Valor |
@@ -71,7 +73,7 @@ Microsoft Fabric (workspace Portafoli, capacitat F2) amb dades d’Open Data BCN
 
 ## Future Improvements
 
-- Publicar l’informe (enllaç públic o PDF).
+- Publicar l’informe interactiu amb un enllaç públic.
 - Respondre preguntes de negoci concretes: on i quan rebalancejar, hores punta per barri.
 - Ampliar a més mesos per veure l’estacionalitat.
 - Automatitzar la refresca mensual.
@@ -80,26 +82,30 @@ Microsoft Fabric (workspace Portafoli, capacitat F2) amb dades d’Open Data BCN
 
 ## L’informe
 
+Quatre pàgines amb un menú lateral propi. Les quatre en un sol fitxer: [informe en PDF](docs/bicing_barcelona_informe.pdf).
+
 | Pàgina | Què mostra |
 |---|---|
-| Resum | Indicadors clau del mes i qualitat de les dades |
-| Mapa | Cada estació sobre el mapa de Barcelona, pintada segons l’indicador triat |
-| Barris | Els 73 barris pintats segons l’indicador, amb els més afectats |
-| Rànquing | Les estacions amb més temps sense bicis i sense forats |
+| [Resum](docs/01_resum.jpg) | Indicadors clau del mes i qualitat de les dades |
+| [Mapa](docs/02_mapa.jpg) | Cada estació sobre el mapa de Barcelona, pintada segons l’indicador triat |
+| [Barris](docs/03_barris.jpg) | Els 73 barris pintats segons l’indicador, amb els més afectats |
+| [Rànquing](docs/04_ranquing.jpg) | Les estacions amb més temps sense bicis i sense forats |
 
-Les captures i el PDF de l’informe s’afegiran a aquest repositori.
+![Pàgina Barris de l’informe](docs/03_barris.jpg)
 
 ## Dades i llicències
 
 - **Estat i informació de les estacions:** [Open Data BCN](https://opendata-ajuntament.barcelona.cat), dataset `informacio-estacions-bicing`, fitxers mensuals de l’abril del 2026. Llicència CC BY 4.0. Sense dades personals.
-- **Límits dels barris** (`data/barris.geojson`): Ajuntament de Barcelona / CartoBCN (CC BY), convertits a GeoJSON per Martín González al repositori [martgnz/bcn-geodata](https://github.com/martgnz/bcn-geodata) (MIT). Detalls a [data/README.md](data/README.md).
+- **Límits dels barris** (`data/barris.geojson`): Ajuntament de Barcelona / CartoBCN (CC BY), convertits a GeoJSON per Martín González al repositori [martgnz/bcn-geodata](https://github.com/martgnz/bcn-geodata) (MIT). L’informe llegeix el fitxer directament d’aquest repositori. Detalls a [data/README.md](data/README.md).
 
 ## Contingut del repositori
 
 ```
-README.md              Aquest document
-data/barris.geojson    Límits dels 73 barris (GeoJSON, WGS84) per a la pàgina Barris
-data/README.md         Origen i llicència dels límits dels barris
+README.md                           Aquest document
+data/barris.geojson                 Límits dels 73 barris (GeoJSON, WGS84) per a la pàgina Barris
+data/README.md                      Origen i llicència dels límits dels barris
+docs/01_resum.jpg … 04_ranquing.jpg Captures de les quatre pàgines de l’informe
+docs/bicing_barcelona_informe.pdf   Les quatre pàgines en PDF
 ```
 
 ## Autor
