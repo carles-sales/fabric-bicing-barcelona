@@ -1,0 +1,214 @@
+table dim_estacio
+	lineageTag: 289d46fb-7964-4b66-948d-d34e9d006a08
+	sourceLineageTag: [dbo].[dim_estacio]
+
+	column station_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d120018f-8f87-4c09-8ea9-6dfd82eb574e
+		sourceLineageTag: station_id
+		summarizeBy: none
+		sourceColumn: station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column external_id
+		dataType: string
+		isHidden
+		lineageTag: d6f2623f-0e60-4f9d-938d-a2f07e71255b
+		sourceLineageTag: external_id
+		summarizeBy: none
+		sourceColumn: external_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: cf880eb0-39d7-45cd-9880-04c8ce088fd6
+		sourceLineageTag: name
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column short_name
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 293174e5-3b69-4d79-8d4a-5209e11b236f
+		sourceLineageTag: short_name
+		summarizeBy: none
+		sourceColumn: short_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column physical_configuration
+		dataType: string
+		isHidden
+		lineageTag: 874c7672-822e-4053-8698-a264e4516c77
+		sourceLineageTag: physical_configuration
+		summarizeBy: none
+		sourceColumn: physical_configuration
+
+		annotation SummarizationSetBy = Automatic
+
+	column lat
+		dataType: double
+		displayFolder: Ubicació
+		lineageTag: bc9af3e8-66d7-47a0-88cb-f22d9878f76f
+		sourceLineageTag: lat
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lon
+		dataType: double
+		displayFolder: Ubicació
+		lineageTag: d631f28b-a6ba-4a78-adb8-73e81511821a
+		sourceLineageTag: lon
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column altitude
+		dataType: string
+		isHidden
+		lineageTag: c8ddeb85-88be-40b0-ab49-2ec7a2db7ce1
+		sourceLineageTag: altitude
+		summarizeBy: none
+		sourceColumn: altitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column address
+		dataType: string
+		displayFolder: Ubicació
+		lineageTag: 882654b0-dfef-44b6-88c1-36666a94c507
+		sourceLineageTag: address
+		summarizeBy: none
+		sourceColumn: address
+
+		annotation SummarizationSetBy = Automatic
+
+	column districte
+		dataType: string
+		isHidden
+		lineageTag: f7a06ac9-adda-4bcb-9691-e13bd5abb58e
+		sourceLineageTag: districte
+		summarizeBy: none
+		sourceColumn: districte
+
+		annotation SummarizationSetBy = Automatic
+
+	column barri
+		dataType: string
+		isHidden
+		lineageTag: 91e0525c-5d43-4faf-a4f6-5ab522fa26ae
+		sourceLineageTag: barri
+		summarizeBy: none
+		sourceColumn: barri
+
+		annotation SummarizationSetBy = Automatic
+
+	column post_code
+		dataType: string
+		displayFolder: Ubicació
+		lineageTag: 7cc1a8dd-affe-49b9-8171-33940e2e3c45
+		sourceLineageTag: post_code
+		summarizeBy: none
+		sourceColumn: post_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity
+		dataType: int64
+		formatString: 0
+		displayFolder: Característiques
+		lineageTag: bb5e40b4-9aeb-480b-9cab-6a31b7170732
+		sourceLineageTag: capacity
+		summarizeBy: none
+		sourceColumn: capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_charging_station
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: Característiques
+		lineageTag: fc150f5c-9ea1-4ac6-b6b6-5edb3be500a2
+		sourceLineageTag: is_charging_station
+		summarizeBy: none
+		sourceColumn: is_charging_station
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_valet_station
+		dataType: string
+		isHidden
+		lineageTag: e3a78edd-6a92-4a1c-8a3b-f5197b5758d6
+		sourceLineageTag: is_valet_station
+		summarizeBy: none
+		sourceColumn: is_valet_station
+
+		annotation SummarizationSetBy = Automatic
+
+	column districte_codi
+		dataType: string
+		isHidden
+		lineageTag: a1ff3183-8697-4c43-95a2-91f7de4def2e
+		summarizeBy: none
+		sourceColumn: districte_codi
+
+	column districte_nom
+		dataType: string
+		displayFolder: Ubicació
+		lineageTag: 3964b5b5-22d5-4698-a1d7-01da91e01711
+		summarizeBy: none
+		sourceColumn: districte_nom
+		sortByColumn: districte_codi
+
+	column barri_nom
+		dataType: string
+		displayFolder: Ubicació
+		lineageTag: 5b5241f1-f1cc-43b1-aa39-a15c033f425b
+		summarizeBy: none
+		sourceColumn: barri_nom
+
+	column barri_codi
+		dataType: string
+		isHidden
+		lineageTag: 578afdb4-0e74-4092-a464-a3cafab85f85
+		summarizeBy: none
+		sourceColumn: barri_codi
+
+	column franja_altitud
+		dataType: string
+		displayFolder: Ubicació
+		lineageTag: 02393cde-9df7-4364-8328-26c0bcba5a6c
+		summarizeBy: none
+		sourceColumn: franja_altitud
+		sortByColumn: franja_altitud_ordre
+
+	column franja_altitud_ordre
+		dataType: int64
+		isHidden
+		lineageTag: 5e07ec62-3c95-4272-a159-171c8c194239
+		summarizeBy: none
+		sourceColumn: franja_altitud_ordre
+
+	partition dim_estacio = entity
+		mode: directLake
+		source
+			entityName: dim_estacio
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_bicing'
+

@@ -1,0 +1,119 @@
+table dim_calendari
+	lineageTag: a8763b3e-49f4-43ab-86df-f9f5dffac91a
+	sourceLineageTag: [dbo].[dim_calendari]
+	dataCategory: Time
+
+	column data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: e4e8b65b-55d1-40e5-8d91-dad5cf01e8f3
+		sourceLineageTag: data
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+	column any
+		dataType: int64
+		formatString: 0
+		lineageTag: 22d17c69-24c3-4421-957c-f0348011ba4d
+		sourceLineageTag: any
+		summarizeBy: none
+		sourceColumn: any
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: cb8f167f-d03b-490b-a74a-a548a59f7063
+		sourceLineageTag: mes
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia
+		dataType: int64
+		formatString: 0
+		lineageTag: eacdc1c3-3d48-45ef-8fc0-282c80d47313
+		sourceLineageTag: dia
+		summarizeBy: none
+		sourceColumn: dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_setmana_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e525be40-30bb-4944-bd57-ba4c8c1e6aef
+		sourceLineageTag: dia_setmana_num
+		summarizeBy: none
+		sourceColumn: dia_setmana_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_setmana_nom
+		dataType: string
+		lineageTag: e6f8d020-8104-4c42-9273-7998e20a26b6
+		sourceLineageTag: dia_setmana_nom
+		summarizeBy: none
+		sourceColumn: dia_setmana_nom
+		sortByColumn: dia_setmana_ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_cap_de_setmana
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1b997a1c-876a-4385-9678-17404556a036
+		sourceLineageTag: es_cap_de_setmana
+		summarizeBy: none
+		sourceColumn: es_cap_de_setmana
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_setmana_ordre
+		dataType: int64
+		isHidden
+		lineageTag: 92952640-004d-4572-9f5f-826f506e8c1c
+		summarizeBy: none
+		sourceColumn: dia_setmana_ordre
+
+	column tipus_dia
+		dataType: string
+		lineageTag: d68b864d-6f73-44fc-aef9-b802a04d6462
+		summarizeBy: none
+		sourceColumn: tipus_dia
+		sortByColumn: tipus_dia_ordre
+
+	column tipus_dia_ordre
+		dataType: int64
+		isHidden
+		lineageTag: dccbcf4a-bdeb-47aa-979e-4b4c527bea39
+		summarizeBy: none
+		sourceColumn: tipus_dia_ordre
+
+	column es_vacances_escolars
+		dataType: boolean
+		lineageTag: c03cca39-03c3-4aca-80f1-f42943f3039f
+		summarizeBy: none
+		sourceColumn: es_vacances_escolars
+
+	column data_curta
+		dataType: string
+		lineageTag: d14a667a-1c67-4b85-8346-a3a2ea3186d7
+		summarizeBy: none
+		sourceColumn: data_curta
+		sortByColumn: data
+
+	partition dim_calendari = entity
+		mode: directLake
+		source
+			entityName: dim_calendari
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_bicing'
+

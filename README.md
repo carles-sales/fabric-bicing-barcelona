@@ -51,6 +51,8 @@ Model en estrella (`dim_estacio`, `dim_calendari`, `dim_hora`, `fact_estat_hora`
 
 Microsoft Fabric (workspace Portafoli, capacitat F2) amb dades d’Open Data BCN de l’abril del 2026. La ingesta i les taules base es van fer amb Dataflow Gen2 i SQL de Spark. Els ajustos del model (columnes d’ordre, festius, barri i districte de cada estació segons els límits oficials, carpetes i les mesures) i la creació de l’informe es van aplicar des del notebook `nb_bicing_model_informe` amb semantic-link-labs: és l’única peça del projecte feta amb Python. La franja d’alçada de cada estació es va afegir a la Lakehouse amb SQL de Spark des del mateix notebook, i la pàgina Decisions i les seves 12 mesures, editant la definició del model (TMDL) i de l’informe (PBIR) amb l’API REST de Fabric.
 
+El codi per reproduir la capa d’anàlisi és al repositori: el SQL de Spark que construeix les taules del model, a [sql/](sql/), i la definició del model semàntic en TMDL amb les 36 mesures DAX, a [model/](model/).
+
 ## Decision Making
 
 - Fitxers mensuals .7z en comptes del token gbfs (evita el registre).
@@ -123,6 +125,11 @@ Cinc pàgines amb un menú lateral propi. Les cinc en un sol fitxer: [informe en
 
 ```
 README.md                           Aquest document
+sql/01_dim_estat.sql … 07_*.sql     SQL de Spark que construeix les taules del model, en ordre d’execució
+sql/README.md                       Què fa cada script i de quines taules parteix
+model/mesures.dax                   Les 36 mesures DAX, per carpetes
+model/definition/                   Definició del model semàntic en TMDL (taules, relacions i connexió)
+model/README.md                     Guia del model i de les mesures
 data/barris.geojson                 Límits dels 73 barris (GeoJSON, WGS84) per a la pàgina Barris
 data/README.md                      Origen i llicència dels límits dels barris
 docs/01_resum.jpg … 05_decisions.jpg Captures de les cinc pàgines de l’informe

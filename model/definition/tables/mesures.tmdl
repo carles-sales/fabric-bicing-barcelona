@@ -1,0 +1,231 @@
+table mesures
+	lineageTag: dd5d1a07-d69e-4edb-9991-e3c572926532
+	sourceLineageTag: [dbo].[mesures]
+
+	/// Captures de 5 minuts registrades, en qualsevol estat.
+	measure 'Captures totals' = SUM(fact_estat_hora[captures_totals])
+		formatString: #,0
+		displayFolder: 01 Volum
+		lineageTag: 287c5524-911c-41df-b8e5-90d8b59969e1
+
+	/// Captures amb l’estació en servei (IN_SERVICE).
+	measure 'Captures en servei' = SUM(fact_estat_hora[captures_valides])
+		formatString: #,0
+		displayFolder: 01 Volum
+		lineageTag: 249313e9-d9e4-4556-9080-87f175519f84
+
+	/// Estacions amb almenys una captura.
+	measure 'Estacions amb dades' = DISTINCTCOUNT(fact_estat_hora[station_id])
+		formatString: #,0
+		displayFolder: 01 Volum
+		lineageTag: e9f44610-1269-4bbf-9007-4147fff48c42
+
+	/// Places (ancoratges) de les estacions.
+	measure 'Places totals' = SUM(dim_estacio[capacity])
+		formatString: #,0
+		displayFolder: 01 Volum
+		lineageTag: 737b8080-a76f-4b6b-81ca-e8c718a7fcac
+
+	/// Bicis disponibles per estació, mitjana ponderada per captures en servei.
+	measure 'Mitjana bicis disponibles' = DIVIDE(SUMX(fact_estat_hora, fact_estat_hora[mitjana_bicis] * fact_estat_hora[captures_valides]), [Captures en servei])
+		formatString: #,0.0
+		displayFolder: 02 Disponibilitat
+		lineageTag: ef455ba2-7540-4d40-8bf0-adf0cfea27f8
+
+	/// Ancoratges lliures per estació, mitjana ponderada per captures en servei.
+	measure 'Mitjana forats disponibles' = DIVIDE(SUMX(fact_estat_hora, fact_estat_hora[mitjana_forats] * fact_estat_hora[captures_valides]), [Captures en servei])
+		formatString: #,0.0
+		displayFolder: 02 Disponibilitat
+		lineageTag: f4517be4-9a74-4932-b56b-96a741feee22
+
+	/// Bicis sobre el total de places operatives.
+	measure '% Ocupació' = DIVIDE([Mitjana bicis disponibles], [Mitjana bicis disponibles] + [Mitjana forats disponibles])
+		formatString: 0.0%
+		displayFolder: 02 Disponibilitat
+		lineageTag: 76928fbd-d5c0-4071-b74f-17da56c39246
+
+	/// Part del temps amb l’estació en servei.
+	measure '% Temps en servei' = DIVIDE([Captures en servei], [Captures totals])
+		formatString: 0.0%
+		displayFolder: 02 Disponibilitat
+		lineageTag: d4205f2e-dafe-4633-b154-d0e0ed4b0513
+
+	/// Captures en servei amb 0 bicis.
+	measure 'Captures sense bicis' = SUMX(fact_estat_hora, fact_estat_hora[pct_buida] * fact_estat_hora[captures_valides])
+		formatString: #,0
+		displayFolder: 03 Desequilibri
+		lineageTag: 84fbad32-162a-4b75-a806-c8b97dd03dda
+
+	/// Captures en servei amb 0 ancoratges lliures.
+	measure 'Captures sense forats' = SUMX(fact_estat_hora, fact_estat_hora[pct_plena] * fact_estat_hora[captures_valides])
+		formatString: #,0
+		displayFolder: 03 Desequilibri
+		lineageTag: 14cb58ed-3ee5-412f-bc42-84fdec66732f
+
+	/// Part del temps en servei sense cap bici per agafar.
+	measure '% Temps sense bicis' = DIVIDE([Captures sense bicis], [Captures en servei])
+		formatString: 0.0%
+		displayFolder: 03 Desequilibri
+		lineageTag: b51249d5-871f-4e84-8695-4d18952f2042
+
+	/// Part del temps en servei sense cap ancoratge per deixar la bici.
+	measure '% Temps sense forats' = DIVIDE([Captures sense forats], [Captures en servei])
+		formatString: 0.0%
+		displayFolder: 03 Desequilibri
+		lineageTag: 0b23715d-7680-4fcb-8e75-4782d2ef8f3e
+
+	/// Sense bicis o sense forats: suma dels dos problemes.
+	measure '% Temps amb desequilibri' = [% Temps sense bicis] + [% Temps sense forats]
+		formatString: 0.0%
+		displayFolder: 03 Desequilibri
+		lineageTag: 569feb9c-1c77-4629-8584-edd6dc8a76a8
+
+	/// Hores-estació sense bicis (12 captures = 1 hora).
+	measure 'Hores sense bicis' = DIVIDE([Captures sense bicis], 12)
+		formatString: #,0
+		displayFolder: 03 Desequilibri
+		lineageTag: f650bdbb-8310-4b07-a980-12692b210b9b
+
+	/// Hores-estació sense forats (12 captures = 1 hora).
+	measure 'Hores sense forats' = DIVIDE([Captures sense forats], 12)
+		formatString: #,0
+		displayFolder: 03 Desequilibri
+		lineageTag: 9f6a5efd-6ee3-4adc-98c7-7efca1715e88
+
+	/// Posició de l’estació pel % de temps sense bicis (1 = pitjor).
+	measure 'Rànquing sense bicis' = IF(ISINSCOPE(dim_estacio[name]), RANKX(ALLSELECTED(dim_estacio), [% Temps sense bicis], , DESC, DENSE))
+		formatString: 0
+		displayFolder: 04 Rànquing
+		lineageTag: 36ea51d5-8c44-47bd-affa-2a5c81434b07
+
+	/// Posició de l’estació pel % de temps sense forats (1 = pitjor).
+	measure 'Rànquing sense forats' = IF(ISINSCOPE(dim_estacio[name]), RANKX(ALLSELECTED(dim_estacio), [% Temps sense forats], , DESC, DENSE))
+		formatString: 0
+		displayFolder: 04 Rànquing
+		lineageTag: acead0ce-f000-4e7d-8036-1e5a2166865a
+
+	/// Valor que pinta el mapa segons l’indicador triat.
+	measure 'Indicador mapa' = SWITCH(SELECTEDVALUE(param_indicador[indicador_ordre], 1), 2, [% Temps sense forats], 3, [% Temps amb desequilibri], [% Temps sense bicis])
+		formatString: 0.0%
+		displayFolder: 05 Mapa
+		lineageTag: 26ec4174-42d4-4463-9c39-e9a31a8fc7cd
+
+	/// Títol dinàmic del mapa.
+	measure 'Títol mapa' = VAR i = SELECTEDVALUE(param_indicador[indicador], "Falten bicis") VAR f = IF(ISFILTERED(dim_hora[franja_horaria]), CONCATENATEX(VALUES(dim_hora[franja_horaria]), dim_hora[franja_horaria], ", "), "Tot el dia") VAR t = IF(ISFILTERED(dim_calendari[tipus_dia]), CONCATENATEX(VALUES(dim_calendari[tipus_dia]), dim_calendari[tipus_dia], ", "), "Tots els dies") RETURN i & " · " & f & " · " & t
+		displayFolder: 05 Mapa
+		lineageTag: f75c4f3e-08f1-4ee2-bf41-1a74c3c743f8
+
+	/// Estacions del catàleg sense cap captura.
+	measure 'Estacions sense captures' =
+			(
+			COUNTROWS(EXCEPT(DISTINCT(dim_estacio[station_id]), DISTINCT(fact_estat_hora[station_id])))
+			) + 0
+		formatString: #,0
+		displayFolder: 09 Qualitat de dades
+		lineageTag: f39c2620-ac2f-4fda-87e4-5b5565f01ec7
+
+	/// Estacions sense districte informat a l’origen.
+	measure 'Estacions sense districte' =
+			(
+			CALCULATE(COUNTROWS(dim_estacio), dim_estacio[districte_codi] = "99")
+			) + 0
+		formatString: #,0
+		displayFolder: 09 Qualitat de dades
+		lineageTag: d2f3ed92-a97d-4cf7-813d-9788f673275b
+
+	/// Captures amb un station_id que no és al catàleg.
+	measure 'Captures sense estació' = CALCULATE([Captures totals], ISBLANK(dim_estacio[station_id]))
+		formatString: #,0
+		displayFolder: 09 Qualitat de dades
+		lineageTag: 48bf17c6-e856-4317-a716-26590e1514ee
+
+	measure 'Títol mapa barris' = "Barris · " & SELECTEDVALUE(param_indicador[indicador], "Qualsevol desequilibri") & " · % del temps"
+		displayFolder: 05 Mapa
+
+	measure 'Districte (barri)' = SELECTEDVALUE(dim_barri[districte_nom])
+		displayFolder: 05 Mapa
+
+	/// Part del temps sense bicis els dies feiners de 8 a 11 h: la finestra on cal tenir les estacions plenes.
+	measure '% Sense bicis feiners 8-11 h' = CALCULATE([% Temps sense bicis], KEEPFILTERS(dim_calendari[tipus_dia] = "Laborable"), KEEPFILTERS(dim_hora[hora] >= 8 && dim_hora[hora] <= 11))
+		formatString: 0.0%
+		displayFolder: 06 Decisions
+		lineageTag: 9917f40b-b54f-470d-b0ad-ce5a53eb4ccb
+
+	/// Part del temps sense forats els dies feiners de 9 a 12 h: la finestra on cal buidar estacions.
+	measure '% Sense forats feiners 9-12 h' = CALCULATE([% Temps sense forats], KEEPFILTERS(dim_calendari[tipus_dia] = "Laborable"), KEEPFILTERS(dim_hora[hora] >= 9 && dim_hora[hora] <= 12))
+		formatString: 0.0%
+		displayFolder: 06 Decisions
+		lineageTag: ed8fde9a-5865-4050-b564-0b4eab5d1cee
+
+	/// Nombre mínim d’estacions que sumen la meitat de les captures sense bicis.
+	measure 'Estacions meitat sense bicis' = VAR t = ADDCOLUMNS(FILTER(VALUES(dim_estacio[station_id]), [Captures sense bicis] > 0), "@v", [Captures sense bicis]) VAR tot = SUMX(t, [@v]) VAR r = ADDCOLUMNS(t, "@acc", VAR v = [@v] RETURN SUMX(FILTER(t, [@v] > v), [@v])) RETURN COUNTROWS(FILTER(r, [@acc] < tot / 2))
+		formatString: #,0
+		displayFolder: 06 Decisions
+		lineageTag: 35dd28b0-c015-4b86-8a90-fbb892f22755
+
+	/// Nombre mínim d’estacions que sumen la meitat de les captures sense forats.
+	measure 'Estacions meitat sense forats' = VAR t = ADDCOLUMNS(FILTER(VALUES(dim_estacio[station_id]), [Captures sense forats] > 0), "@v", [Captures sense forats]) VAR tot = SUMX(t, [@v]) VAR r = ADDCOLUMNS(t, "@acc", VAR v = [@v] RETURN SUMX(FILTER(t, [@v] > v), [@v])) RETURN COUNTROWS(FILTER(r, [@acc] < tot / 2))
+		formatString: #,0
+		displayFolder: 06 Decisions
+		lineageTag: 971a2d47-221e-4064-b588-629fe718548b
+
+	/// Pes d’aquestes estacions sobre el total d’estacions amb dades.
+	measure '% Xarxa meitat sense bicis' = DIVIDE([Estacions meitat sense bicis], [Estacions amb dades])
+		formatString: 0%
+		displayFolder: 06 Decisions
+		lineageTag: 7b9c5770-a5bb-4659-8197-05a13b8d26b7
+
+	/// Pes d’aquestes estacions sobre el total d’estacions amb dades.
+	measure '% Xarxa meitat sense forats' = DIVIDE([Estacions meitat sense forats], [Estacions amb dades])
+		formatString: 0%
+		displayFolder: 06 Decisions
+		lineageTag: f09810f1-95d4-4ffc-afdd-11e0b891893c
+
+	/// Text per a la targeta: estacions i pes sobre la xarxa.
+	measure 'Concentració sense bicis' = FORMAT([Estacions meitat sense bicis], "0") & " (" & FORMAT([% Xarxa meitat sense bicis], "0%") & ")"
+		displayFolder: 06 Decisions
+		lineageTag: aa65ec73-e6c7-4503-af57-20201930cad1
+
+	/// Text per a la targeta: estacions i pes sobre la xarxa.
+	measure 'Concentració sense forats' = FORMAT([Estacions meitat sense forats], "0") & " (" & FORMAT([% Xarxa meitat sense forats], "0%") & ")"
+		displayFolder: 06 Decisions
+		lineageTag: 4e2011f5-bf77-4f2d-8c4d-dee0af8ecbc3
+
+	/// Posició de l’estació entre les 10 més buides els dies feiners de 8 a 11 h.
+	measure 'Núm. omplir' = VAR v = [% Sense bicis feiners 8-11 h] VAR r = IF(NOT ISBLANK(v), RANKX(ALLSELECTED(dim_estacio), [% Sense bicis feiners 8-11 h], v, DESC, Skip)) RETURN IF(r <= 10, r)
+		formatString: 0
+		displayFolder: 06 Decisions
+		lineageTag: ecd5fdf0-d78d-4733-a600-72a6e824eb02
+
+	/// Part del temps sense bicis de 8 a 11 h, només per a les 10 estacions prioritàries.
+	measure 'Prioritat omplir' = IF(NOT ISBLANK([Núm. omplir]), [% Sense bicis feiners 8-11 h])
+		formatString: 0%
+		displayFolder: 06 Decisions
+		lineageTag: 401064cc-863a-4afe-947c-dcd053003d22
+
+	/// Posició de l’estació entre les 10 més plenes els dies feiners de 9 a 12 h.
+	measure 'Núm. buidar' = VAR v = [% Sense forats feiners 9-12 h] VAR r = IF(NOT ISBLANK(v), RANKX(ALLSELECTED(dim_estacio), [% Sense forats feiners 9-12 h], v, DESC, Skip)) RETURN IF(r <= 10, r)
+		formatString: 0
+		displayFolder: 06 Decisions
+		lineageTag: 2ffc9a71-e18f-47c4-a7f0-84aebe038bf4
+
+	/// Part del temps sense forats de 9 a 12 h, només per a les 10 estacions prioritàries.
+	measure 'Prioritat buidar' = IF(NOT ISBLANK([Núm. buidar]), [% Sense forats feiners 9-12 h])
+		formatString: 0%
+		displayFolder: 06 Decisions
+		lineageTag: 1841ad7e-3626-42b3-b9ab-e661fc947229
+
+	column id
+		dataType: int64
+		isHidden
+		lineageTag: 5958e009-9f29-4feb-9b28-4264d044687e
+		summarizeBy: none
+		sourceColumn: id
+
+	partition mesures = entity
+		mode: directLake
+		source
+			entityName: mesures
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_bicing'
+

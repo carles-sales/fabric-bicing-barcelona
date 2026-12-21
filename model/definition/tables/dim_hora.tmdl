@@ -1,0 +1,46 @@
+table dim_hora
+	lineageTag: ab610fd7-1303-48a5-8825-1da4c58f9b02
+	sourceLineageTag: [dbo].[dim_hora]
+
+	column hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1da6b796-4f01-4f0f-ab91-40969143698b
+		sourceLineageTag: hora
+		summarizeBy: none
+		sourceColumn: hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column franja_horaria
+		dataType: string
+		lineageTag: 46756514-f8e5-4746-aa5f-9e8f21967430
+		sourceLineageTag: franja_horaria
+		summarizeBy: none
+		sourceColumn: franja_horaria
+		sortByColumn: franja_ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora_text
+		dataType: string
+		lineageTag: 2ef27c46-7481-4ef4-bbb4-827ed9364e2b
+		summarizeBy: none
+		sourceColumn: hora_text
+		sortByColumn: hora
+
+	column franja_ordre
+		dataType: int64
+		isHidden
+		lineageTag: cd72bbf6-394d-427b-b9c8-33450e0291fe
+		summarizeBy: none
+		sourceColumn: franja_ordre
+
+	partition dim_hora = entity
+		mode: directLake
+		source
+			entityName: dim_hora
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_bicing'
+

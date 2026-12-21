@@ -1,0 +1,220 @@
+-- Bicing Barcelona · les 36 mesures DAX del model semàntic
+-- Totes viuen a la taula «mesures», agrupades per carpetes. Font: model/definition/tables/mesures.tmdl
+
+-- ======================================================================
+-- 01 Volum
+-- ======================================================================
+
+-- Captures de 5 minuts registrades, en qualsevol estat.
+-- Format: #,0
+Captures totals =
+    SUM(fact_estat_hora[captures_totals])
+
+-- Captures amb l’estació en servei (IN_SERVICE).
+-- Format: #,0
+Captures en servei =
+    SUM(fact_estat_hora[captures_valides])
+
+-- Estacions amb almenys una captura.
+-- Format: #,0
+Estacions amb dades =
+    DISTINCTCOUNT(fact_estat_hora[station_id])
+
+-- Places (ancoratges) de les estacions.
+-- Format: #,0
+Places totals =
+    SUM(dim_estacio[capacity])
+
+-- ======================================================================
+-- 02 Disponibilitat
+-- ======================================================================
+
+-- Bicis disponibles per estació, mitjana ponderada per captures en servei.
+-- Format: #,0.0
+Mitjana bicis disponibles =
+    DIVIDE(SUMX(fact_estat_hora, fact_estat_hora[mitjana_bicis] * fact_estat_hora[captures_valides]), [Captures en servei])
+
+-- Ancoratges lliures per estació, mitjana ponderada per captures en servei.
+-- Format: #,0.0
+Mitjana forats disponibles =
+    DIVIDE(SUMX(fact_estat_hora, fact_estat_hora[mitjana_forats] * fact_estat_hora[captures_valides]), [Captures en servei])
+
+-- Bicis sobre el total de places operatives.
+-- Format: 0.0%
+% Ocupació =
+    DIVIDE([Mitjana bicis disponibles], [Mitjana bicis disponibles] + [Mitjana forats disponibles])
+
+-- Part del temps amb l’estació en servei.
+-- Format: 0.0%
+% Temps en servei =
+    DIVIDE([Captures en servei], [Captures totals])
+
+-- ======================================================================
+-- 03 Desequilibri
+-- ======================================================================
+
+-- Captures en servei amb 0 bicis.
+-- Format: #,0
+Captures sense bicis =
+    SUMX(fact_estat_hora, fact_estat_hora[pct_buida] * fact_estat_hora[captures_valides])
+
+-- Captures en servei amb 0 ancoratges lliures.
+-- Format: #,0
+Captures sense forats =
+    SUMX(fact_estat_hora, fact_estat_hora[pct_plena] * fact_estat_hora[captures_valides])
+
+-- Part del temps en servei sense cap bici per agafar.
+-- Format: 0.0%
+% Temps sense bicis =
+    DIVIDE([Captures sense bicis], [Captures en servei])
+
+-- Part del temps en servei sense cap ancoratge per deixar la bici.
+-- Format: 0.0%
+% Temps sense forats =
+    DIVIDE([Captures sense forats], [Captures en servei])
+
+-- Sense bicis o sense forats: suma dels dos problemes.
+-- Format: 0.0%
+% Temps amb desequilibri =
+    [% Temps sense bicis] + [% Temps sense forats]
+
+-- Hores-estació sense bicis (12 captures = 1 hora).
+-- Format: #,0
+Hores sense bicis =
+    DIVIDE([Captures sense bicis], 12)
+
+-- Hores-estació sense forats (12 captures = 1 hora).
+-- Format: #,0
+Hores sense forats =
+    DIVIDE([Captures sense forats], 12)
+
+-- ======================================================================
+-- 04 Rànquing
+-- ======================================================================
+
+-- Posició de l’estació pel % de temps sense bicis (1 = pitjor).
+-- Format: 0
+Rànquing sense bicis =
+    IF(ISINSCOPE(dim_estacio[name]), RANKX(ALLSELECTED(dim_estacio), [% Temps sense bicis], , DESC, DENSE))
+
+-- Posició de l’estació pel % de temps sense forats (1 = pitjor).
+-- Format: 0
+Rànquing sense forats =
+    IF(ISINSCOPE(dim_estacio[name]), RANKX(ALLSELECTED(dim_estacio), [% Temps sense forats], , DESC, DENSE))
+
+-- ======================================================================
+-- 05 Mapa
+-- ======================================================================
+
+-- Valor que pinta el mapa segons l’indicador triat.
+-- Format: 0.0%
+Indicador mapa =
+    SWITCH(SELECTEDVALUE(param_indicador[indicador_ordre], 1), 2, [% Temps sense forats], 3, [% Temps amb desequilibri], [% Temps sense bicis])
+
+-- Títol dinàmic del mapa.
+Títol mapa =
+    VAR i = SELECTEDVALUE(param_indicador[indicador], "Falten bicis")
+    VAR f = IF(ISFILTERED(dim_hora[franja_horaria]), CONCATENATEX(VALUES(dim_hora[franja_horaria]), dim_hora[franja_horaria], ", "), "Tot el dia")
+    VAR t = IF(ISFILTERED(dim_calendari[tipus_dia]), CONCATENATEX(VALUES(dim_calendari[tipus_dia]), dim_calendari[tipus_dia], ", "), "Tots els dies")
+    RETURN i & " · " & f & " · " & t
+
+Títol mapa barris =
+    "Barris · " & SELECTEDVALUE(param_indicador[indicador], "Qualsevol desequilibri") & " · % del temps"
+
+Districte (barri) =
+    SELECTEDVALUE(dim_barri[districte_nom])
+
+-- ======================================================================
+-- 06 Decisions
+-- ======================================================================
+
+-- Part del temps sense bicis els dies feiners de 8 a 11 h: la finestra on cal tenir les estacions plenes.
+-- Format: 0.0%
+% Sense bicis feiners 8-11 h =
+    CALCULATE([% Temps sense bicis], KEEPFILTERS(dim_calendari[tipus_dia] = "Laborable"), KEEPFILTERS(dim_hora[hora] >= 8 && dim_hora[hora] <= 11))
+
+-- Part del temps sense forats els dies feiners de 9 a 12 h: la finestra on cal buidar estacions.
+-- Format: 0.0%
+% Sense forats feiners 9-12 h =
+    CALCULATE([% Temps sense forats], KEEPFILTERS(dim_calendari[tipus_dia] = "Laborable"), KEEPFILTERS(dim_hora[hora] >= 9 && dim_hora[hora] <= 12))
+
+-- Nombre mínim d’estacions que sumen la meitat de les captures sense bicis.
+-- Format: #,0
+Estacions meitat sense bicis =
+    VAR t = ADDCOLUMNS(FILTER(VALUES(dim_estacio[station_id]), [Captures sense bicis] > 0), "@v", [Captures sense bicis])
+    VAR tot = SUMX(t, [@v])
+    VAR r = ADDCOLUMNS(t, "@acc", VAR v = [@v] RETURN SUMX(FILTER(t, [@v] > v), [@v]))
+    RETURN COUNTROWS(FILTER(r, [@acc] < tot / 2))
+
+-- Nombre mínim d’estacions que sumen la meitat de les captures sense forats.
+-- Format: #,0
+Estacions meitat sense forats =
+    VAR t = ADDCOLUMNS(FILTER(VALUES(dim_estacio[station_id]), [Captures sense forats] > 0), "@v", [Captures sense forats])
+    VAR tot = SUMX(t, [@v])
+    VAR r = ADDCOLUMNS(t, "@acc", VAR v = [@v] RETURN SUMX(FILTER(t, [@v] > v), [@v]))
+    RETURN COUNTROWS(FILTER(r, [@acc] < tot / 2))
+
+-- Pes d’aquestes estacions sobre el total d’estacions amb dades.
+-- Format: 0%
+% Xarxa meitat sense bicis =
+    DIVIDE([Estacions meitat sense bicis], [Estacions amb dades])
+
+-- Pes d’aquestes estacions sobre el total d’estacions amb dades.
+-- Format: 0%
+% Xarxa meitat sense forats =
+    DIVIDE([Estacions meitat sense forats], [Estacions amb dades])
+
+-- Text per a la targeta: estacions i pes sobre la xarxa.
+Concentració sense bicis =
+    FORMAT([Estacions meitat sense bicis], "0") & " (" & FORMAT([% Xarxa meitat sense bicis], "0%") & ")"
+
+-- Text per a la targeta: estacions i pes sobre la xarxa.
+Concentració sense forats =
+    FORMAT([Estacions meitat sense forats], "0") & " (" & FORMAT([% Xarxa meitat sense forats], "0%") & ")"
+
+-- Posició de l’estació entre les 10 més buides els dies feiners de 8 a 11 h.
+-- Format: 0
+Núm. omplir =
+    VAR v = [% Sense bicis feiners 8-11 h]
+    VAR r = IF(NOT ISBLANK(v), RANKX(ALLSELECTED(dim_estacio), [% Sense bicis feiners 8-11 h], v, DESC, Skip))
+    RETURN IF(r <= 10, r)
+
+-- Part del temps sense bicis de 8 a 11 h, només per a les 10 estacions prioritàries.
+-- Format: 0%
+Prioritat omplir =
+    IF(NOT ISBLANK([Núm. omplir]), [% Sense bicis feiners 8-11 h])
+
+-- Posició de l’estació entre les 10 més plenes els dies feiners de 9 a 12 h.
+-- Format: 0
+Núm. buidar =
+    VAR v = [% Sense forats feiners 9-12 h]
+    VAR r = IF(NOT ISBLANK(v), RANKX(ALLSELECTED(dim_estacio), [% Sense forats feiners 9-12 h], v, DESC, Skip))
+    RETURN IF(r <= 10, r)
+
+-- Part del temps sense forats de 9 a 12 h, només per a les 10 estacions prioritàries.
+-- Format: 0%
+Prioritat buidar =
+    IF(NOT ISBLANK([Núm. buidar]), [% Sense forats feiners 9-12 h])
+
+-- ======================================================================
+-- 09 Qualitat de dades
+-- ======================================================================
+
+-- Estacions del catàleg sense cap captura.
+-- Format: #,0
+Estacions sense captures =
+    (
+    COUNTROWS(EXCEPT(DISTINCT(dim_estacio[station_id]), DISTINCT(fact_estat_hora[station_id])))
+    ) + 0
+
+-- Estacions sense districte informat a l’origen.
+-- Format: #,0
+Estacions sense districte =
+    (
+    CALCULATE(COUNTROWS(dim_estacio), dim_estacio[districte_codi] = "99")
+    ) + 0
+
+-- Captures amb un station_id que no és al catàleg.
+-- Format: #,0
+Captures sense estació =
+    CALCULATE([Captures totals], ISBLANK(dim_estacio[station_id]))

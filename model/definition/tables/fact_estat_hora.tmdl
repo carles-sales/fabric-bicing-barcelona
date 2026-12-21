@@ -1,0 +1,114 @@
+table fact_estat_hora
+	lineageTag: c13a1f24-93bb-4eef-8df4-a18712506e67
+	sourceLineageTag: [dbo].[fact_estat_hora]
+
+	column station_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f7da2bb6-339a-4f5a-926e-a76a0501e7a5
+		sourceLineageTag: station_id
+		summarizeBy: none
+		sourceColumn: station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 30d602fb-cdc4-4fc0-8d74-4ea1c021a4d7
+		sourceLineageTag: data
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ac812c91-d0f1-4184-81a6-d31207d207ff
+		sourceLineageTag: hora
+		summarizeBy: none
+		sourceColumn: hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column captures_totals
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c4f95187-7009-450e-836f-7d56b9ecd9e1
+		sourceLineageTag: captures_totals
+		summarizeBy: sum
+		sourceColumn: captures_totals
+
+		annotation SummarizationSetBy = Automatic
+
+	column captures_valides
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 953269be-6e38-488b-99ec-381ca15174ba
+		sourceLineageTag: captures_valides
+		summarizeBy: sum
+		sourceColumn: captures_valides
+
+		annotation SummarizationSetBy = Automatic
+
+	column mitjana_bicis
+		dataType: double
+		isHidden
+		lineageTag: 2a0370c6-d23c-447c-afe8-04578c829d53
+		sourceLineageTag: mitjana_bicis
+		summarizeBy: sum
+		sourceColumn: mitjana_bicis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mitjana_forats
+		dataType: double
+		isHidden
+		lineageTag: a0384437-8bee-408e-b710-8438a8b5f9db
+		sourceLineageTag: mitjana_forats
+		summarizeBy: sum
+		sourceColumn: mitjana_forats
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_buida
+		dataType: double
+		isHidden
+		lineageTag: 7aa37c5a-0438-4bcf-a400-6925b74f071c
+		sourceLineageTag: pct_buida
+		summarizeBy: sum
+		sourceColumn: pct_buida
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_plena
+		dataType: double
+		isHidden
+		lineageTag: 90649f8c-bd86-4cf8-82bc-979a727ae6c4
+		sourceLineageTag: pct_plena
+		summarizeBy: sum
+		sourceColumn: pct_plena
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_estat_hora = entity
+		mode: directLake
+		source
+			entityName: fact_estat_hora
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_bicing'
+

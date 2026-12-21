@@ -1,0 +1,16 @@
+relationship 468e6c89-b17c-f345-c5d8-2b92e02d5ba2
+	fromColumn: fact_estat_hora.station_id
+	toColumn: dim_estacio.station_id
+
+relationship a435dd64-a266-6253-d53c-83ffc9ec2313
+	fromColumn: fact_estat_hora.data
+	toColumn: dim_calendari.data
+
+relationship 2ab98732-382b-811e-290f-e74f4241f41d
+	fromColumn: fact_estat_hora.hora
+	toColumn: dim_hora.hora
+
+relationship rel_estacio_barri
+	fromColumn: dim_estacio.barri_codi
+	toColumn: dim_barri.barri_codi
+

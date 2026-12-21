@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-ES
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DirectLake - lh_bicing"]
+
+annotation PBI_ProTooling = ["RemoteModeling", "SLL", "DirectLakeOnOneLakeCreatedInDesktop"]
+
+ref table fact_estat_hora
+ref table dim_hora
+ref table dim_estacio
+ref table dim_calendari
+ref table mesures
+ref table param_indicador
+ref table dim_barri
+

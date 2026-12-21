@@ -1,0 +1,52 @@
+table dim_barri
+	lineageTag: 12cac820-9f83-4ad6-b4be-5dc9a65a9182
+
+	column barri_codi
+		dataType: string
+		isHidden
+		lineageTag: b029d52f-3cc2-4310-8fd4-88084b08888f
+		summarizeBy: none
+		sourceColumn: barri_codi
+
+	column barri_nom
+		dataType: string
+		lineageTag: c710b1c9-8834-4975-827a-ded543ca1bd1
+		summarizeBy: none
+		sourceColumn: barri_nom
+		sortByColumn: barri_ordre
+
+	column districte_codi
+		dataType: string
+		isHidden
+		lineageTag: 60f1f23d-05c7-4b3d-aafc-5d496fde4994
+		summarizeBy: none
+		sourceColumn: districte_codi
+
+	column districte_nom
+		dataType: string
+		lineageTag: edd5d81e-1cb5-420d-a00b-81f3599671f8
+		summarizeBy: none
+		sourceColumn: districte_nom
+		sortByColumn: districte_codi
+
+	column barri_ordre
+		dataType: int64
+		isHidden
+		lineageTag: 57ea20c4-8eda-4af1-a79d-318eff325297
+		summarizeBy: none
+		sourceColumn: barri_ordre
+
+	column area_km2
+		dataType: double
+		isHidden
+		lineageTag: 0987106e-4e32-4a7f-9cc1-43275118f276
+		summarizeBy: none
+		sourceColumn: area_km2
+
+	partition dim_barri = entity
+		mode: directLake
+		source
+			entityName: dim_barri
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_bicing'
+

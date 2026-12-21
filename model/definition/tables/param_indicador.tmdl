@@ -1,0 +1,25 @@
+table param_indicador
+	lineageTag: bb677409-4297-4cfa-8050-cc3d60266a9f
+	sourceLineageTag: [dbo].[param_indicador]
+
+	column indicador_ordre
+		dataType: int64
+		isHidden
+		lineageTag: 2461f7d9-aabb-4cd0-b7e8-5a117862f3f5
+		summarizeBy: none
+		sourceColumn: indicador_ordre
+
+	column indicador
+		dataType: string
+		lineageTag: 767b3a68-e3ee-43d9-82ae-5a959542f397
+		summarizeBy: none
+		sourceColumn: indicador
+		sortByColumn: indicador_ordre
+
+	partition param_indicador = entity
+		mode: directLake
+		source
+			entityName: param_indicador
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_bicing'
+

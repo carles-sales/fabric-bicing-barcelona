@@ -1,0 +1,11 @@
+expression 'DirectLake - lh_bicing' =
+		let
+		    Origen = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<lakehouse-id>", [HierarchicalNavigation=true])
+		in
+		    Origen
+	lineageTag: 505be26c-0f05-4e94-8955-191db0ca50af
+
+	annotation PBI_IncludeFutureArtifacts = False
+
+	annotation PBI_RemovedChildren = [{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[bronze_estat_captures]"}},"objectType":"Table"}]
+
