@@ -18,7 +18,7 @@ Anàlisi de l’estat de 545 estacions cada cinc minuts durant l’abril del 202
 | Indicador | Valor |
 |---|---|
 | Estacions amb dades | 545 |
-| Places | ~15.000 |
+| Places | 14.825 |
 | Temps en servei sense bicis | 10,1% |
 | Temps en servei sense forats | 3,9% |
 | Ocupació mitjana | 37,7% |
@@ -49,7 +49,7 @@ Model en estrella (`dim_estacio`, `dim_calendari`, `dim_hora`, `fact_estat_hora`
 
 ## Technical Implementation
 
-Microsoft Fabric (workspace Portafoli, capacitat F2) amb dades d’Open Data BCN de l’abril del 2026. La ingesta i les taules base es van fer amb Dataflow Gen2 i SQL de Spark. Els ajustos del model (columnes d’ordre, festius, barri i districte de cada estació segons els límits oficials, carpetes i les mesures) i la creació de l’informe es van aplicar des del notebook `nb_bicing_model_informe` amb semantic-link-labs: és l’única peça del projecte feta amb Python. La franja d’alçada de cada estació es va afegir a la Lakehouse amb SQL de Spark des del mateix notebook, i la pàgina Decisions i les seves 12 mesures, editant la definició del model (TMDL) i de l’informe (PBIR) amb l’API REST de Fabric.
+Microsoft Fabric (workspace Portafoli, capacitat F2) amb dades d’Open Data BCN de l’abril del 2026. La ingesta i les taules base es van fer amb Dataflow Gen2 i SQL de Spark. Els ajustos del model (columnes d’ordre, festius, barri i districte de cada estació segons els límits oficials, carpetes i les mesures) i la creació de l’informe es van aplicar des del notebook `nb_bicing_model_informe` amb semantic-link-labs: és l’única peça del projecte feta amb Python. La franja d’alçada de cada estació es va afegir a la Lakehouse amb SQL de Spark des del mateix notebook, i la pàgina Decisions i les seves 12 mesures, editant la definició del model (TMDL) i de l’informe (PBIR) amb l’API REST de Fabric. L’acabat visual de l’informe es va fer de la mateixa manera i només amb elements propis de Power BI: targetes noves amb barra d’accent, una matriu amb format condicional com a mapa de calor, barres de dades a les taules, un segmentador de botons i pàgines de tooltip.
 
 El codi per reproduir la capa d’anàlisi és al repositori: el SQL de Spark que construeix les taules del model, a [sql/](sql/), i la definició del model semàntic en TMDL amb les 36 mesures DAX, a [model/](model/).
 
@@ -66,6 +66,9 @@ El codi per reproduir la capa d’anàlisi és al repositori: el SQL de Spark qu
 - Finestres de 8 a 11 h per a la falta de bicis i de 9 a 12 h per a la falta de forats, els dies feiners, perquè és quan cada problema arriba al màxim.
 - Alçada en quatre franges (menys de 20 m, 20–50 m, 50–100 m i 100 m o més) per comparar grups d’estacions prou grans.
 - Llistes de prioritat limitades a 10 estacions i ordenades sobre tota la ciutat, no dins de cada districte.
+- Mapa de calor per dia i hora fet amb una matriu i format condicional, sense visuals personalitzats: l’escala de color s’adapta als filtres.
+- El selector d’indicador dels mapes té sempre una opció triada (falten bicis a Mapa, qualsevol desequilibri a Barris), perquè el títol i els valors no es puguin desquadrar.
+- Vermell per a la falta de bicis i gris fosc per a la falta de forats a tot l’informe: línies, barres, targetes i barres de dades.
 
 ## Results & Insights
 
@@ -81,10 +84,11 @@ El codi per reproduir la capa d’anàlisi és al repositori: el SQL de Spark qu
 
 ### Altres resultats
 
-- A l’abril del 2026, amb 545 estacions amb dades i unes 15.000 places, les estacions van passar el 10,1% del temps en servei sense bicis i el 3,9% sense forats (ocupació mitjana del 37,7%, 9,4 bicis per estació).
+- A l’abril del 2026, amb 545 estacions amb dades i 14.825 places, les estacions van passar el 10,1% del temps en servei sense bicis i el 3,9% sense forats (ocupació mitjana del 37,7%, 9,4 bicis per estació). Sumant totes les estacions, són 37.434 hores sense bici i 14.581 sense forat.
+- El pitjor moment de la setmana és dimarts a les 9 h (18,6% del temps sense bicis) i el millor, dilluns a les 6 h (4,5%).
 - La part alta es buida: Sarrià-Sant Gervasi, Gràcia, Horta-Guinardó i Les Corts encapçalen el % sense bicis, amb l’Av. Diagonal 652 (41,1%) i 680 (38,9%) al capdamunt.
 - Ciutat Vella i el front marítim s’omplen: el Pg. de Colom / Via Laietana està el 29% del temps sense forats.
-- Per barris, el desequilibri més alt és a Sant Gervasi - la Bonanova (30,1% del temps), la Vall d’Hebron (28,7%) i Sarrià (27,7%).
+- Per barris, el desequilibri més alt (sense bicis o sense forats) és a Sant Gervasi - la Bonanova (30,3% del temps), la Vall d’Hebron (28,7%) i Sarrià (28,6%).
 - Qualitat de dades: 99,7% del temps en servei i 2 estacions sense captures. L’«Estación de TESTING (no usuarios)», primera del rànquing sense forats, s’ha exclòs del model. El barri i el districte de cada estació surten de la seva posició sobre els límits oficials.
 
 ## Limitations
@@ -104,15 +108,15 @@ El codi per reproduir la capa d’anàlisi és al repositori: el SQL de Spark qu
 
 ## L’informe
 
-Cinc pàgines amb un menú lateral propi. Les cinc en un sol fitxer: [informe en PDF](docs/bicing_barcelona_informe.pdf).
+Cinc pàgines amb un menú lateral propi. Les cinc en un sol fitxer: [informe en PDF](docs/bicing_barcelona_informe.pdf). En passar el ratolí per una estació o un barri, un tooltip en mostra els indicadors i el perfil per hora.
 
 | Pàgina | Què mostra |
 |---|---|
-| [Resum](docs/01_resum.jpg) | Indicadors clau del mes i qualitat de les dades |
-| [Mapa](docs/02_mapa.jpg) | Cada estació sobre el mapa de Barcelona, pintada segons l’indicador triat |
+| [Resum](docs/01_resum.jpg) | Indicadors clau del mes, perfil per hora, mapa de calor per dia i hora, districtes i qualitat de les dades |
+| [Mapa](docs/02_mapa.jpg) | Cada estació sobre el mapa de Barcelona, pintada segons l’indicador triat, i les estacions més afectades |
 | [Barris](docs/03_barris.jpg) | Els 73 barris pintats segons l’indicador, amb els més afectats |
-| [Rànquing](docs/04_ranquing.jpg) | Les estacions amb més temps sense bicis i sense forats |
-| [Decisions](docs/05_decisions.jpg) | Quan i on cal reequilibrar: feiners i cap de setmana, alçada i les 10 estacions prioritàries per omplir i per buidar |
+| [Rànquing](docs/04_ranquing.jpg) | Les estacions amb més temps sense bicis i sense forats, amb barres de dades |
+| [Decisions](docs/05_decisions.jpg) | Quan i on cal reequilibrar: feiners i cap de setmana, alçada, les 10 estacions prioritàries per omplir i per buidar i quantes estacions concentren la meitat del problema |
 
 ![Pàgina Decisions de l’informe](docs/05_decisions.jpg)
 
